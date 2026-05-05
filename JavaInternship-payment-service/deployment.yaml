@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: java-internship-payment-service
+  labels:
+    app: java-internship-payment-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: java-internship-payment-service
+  template:
+    metadata:
+      labels:
+        app: java-internship-payment-service
+    spec:
+      containers:
+        - name: java-internship-payment-service
+          image: maxononion/javainternship-payment-service:latest
+          ports:
+            - containerPort: 8084
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: docker
+            - name: SERVER_PORT
+              value: "8084"
+          envFrom:
+            - secretRef:
+                name: java-internship-payment-service-secret
+          startupProbe:
+            tcpSocket:
+              port: 8084
+            failureThreshold: 36
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            tcpSocket:
+              port: 8084
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 5
+          livenessProbe:
+            tcpSocket:
+              port: 8084
+            periodSeconds: 45
+            timeoutSeconds: 5
+            failureThreshold: 4

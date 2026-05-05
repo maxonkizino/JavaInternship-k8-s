@@ -1,0 +1,46 @@
+
+auth:
+
+  postgresPassword: "root"
+
+
+primary:
+  service:
+    ports:
+      postgresql: 5432
+
+  persistence:
+    enabled: true
+    size: 8Gi
+    storageClass: "standard"
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "50m"
+    limits:
+      memory: "768Mi"
+      cpu: "500m"
+
+  customLivenessProbe:
+    tcpSocket:
+      port: 5432
+    initialDelaySeconds: 60
+    periodSeconds: 60
+    timeoutSeconds: 5
+    failureThreshold: 6
+  customReadinessProbe:
+    tcpSocket:
+      port: 5432
+    initialDelaySeconds: 20
+    periodSeconds: 45
+    timeoutSeconds: 5
+    failureThreshold: 6
+
+  initdb:
+    scripts:
+      01-init-databases.sql: |
+        CREATE DATABASE user_service;
+        CREATE DATABASE auth_service;
+        CREATE DATABASE order_service;
+

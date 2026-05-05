@@ -1,0 +1,44 @@
+
+global:
+  security:
+    allowInsecureImages: true
+
+image:
+  registry: docker.io
+  repository: bitnami/mongodb
+
+architecture: standalone
+useStatefulSet: true
+
+auth:
+  enabled: true
+  rootUser: root
+  rootPassword: root
+
+persistence:
+  enabled: true
+  size: 4Gi
+  storageClass: "standard"
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 192Mi
+  limits:
+    cpu: 400m
+    memory: 512Mi
+
+customLivenessProbe:
+  tcpSocket:
+    port: 27017
+  initialDelaySeconds: 60
+  periodSeconds: 60
+  timeoutSeconds: 5
+  failureThreshold: 6
+customReadinessProbe:
+  tcpSocket:
+    port: 27017
+  initialDelaySeconds: 20
+  periodSeconds: 45
+  timeoutSeconds: 5
+  failureThreshold: 6
